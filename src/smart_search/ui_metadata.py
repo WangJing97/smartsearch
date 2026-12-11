@@ -442,6 +442,15 @@ CONFIG_FIELDS: tuple[ConfigField, ...] = (
        label_zh="DeepSeek 超时（秒）", label_en="DeepSeek timeout (seconds)",
        default="60", provider="deepseek", capabilities=("web_search", "web_fetch")),
 
+    # ---- providers: Parallel ---------------------------------------------
+    _f(key="PARALLEL_API_KEY", section="providers", tier="enhancement", kind="secret",
+       label_zh="Parallel API Key", label_en="Parallel API key",
+       help_zh="使用 Parallel 搜索网页并返回相关摘录。",
+       help_en="Search the web and return relevant excerpts with Parallel.",
+       provider="parallel", capabilities=("web_search",),
+       key_url="https://platform.parallel.ai/",
+       docs_url="https://docs.parallel.ai/api-reference/search/web"),
+
     # ---- providers: SpecStream (experimental) ----------------------------
     _f(key="SPECSTREAM_API_KEY", section="providers", tier="enhancement", kind="secret",
        label_zh="SpecStream API Key", label_en="SpecStream API key",

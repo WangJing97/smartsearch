@@ -5811,6 +5811,26 @@
     "保存 SMART_SEARCH_VALIDATION_LEVEL。",
     "Save SMART_SEARCH_VALIDATION_LEVEL."
   ],
+  "Parallel Web Search response is missing a results array": [
+    "Parallel Web Search 响应缺少结果数组",
+    "Parallel Web Search response is missing a results array"
+  ],
+  "Parallel Web Search result is not an object": [
+    "Parallel Web Search 结果不是对象",
+    "Parallel Web Search result is not an object"
+  ],
+  "Parallel Web Search result is missing a URL": [
+    "Parallel Web Search 结果缺少网址",
+    "Parallel Web Search result is missing a URL"
+  ],
+  "Parallel Web Search result has invalid excerpts": [
+    "Parallel Web Search 结果的摘录格式无效",
+    "Parallel Web Search result has invalid excerpts"
+  ],
+  "Save PARALLEL_API_KEY.": [
+    "保存 PARALLEL_API_KEY。",
+    "Save PARALLEL_API_KEY."
+  ],
   "Save TAVILY_API_KEY.": [
     "保存 TAVILY_API_KEY。",
     "Save TAVILY_API_KEY."

@@ -641,6 +641,7 @@ def _format_doctor_markdown(data: dict[str, Any]) -> str:
     provider_tests = [
         ("exa", data.get("exa_connection_test") or {}),
         ("tavily", data.get("tavily_connection_test") or {}),
+        ("parallel", data.get("parallel_connection_test") or {}),
         ("jina", data.get("jina_connection_test") or {}),
         ("firecrawl", data.get("firecrawl_connection_test") or {}),
         ("tinyfish", data.get("tinyfish_connection_test") or {}),
@@ -1506,6 +1507,7 @@ def _display_provider(provider: str, lang: str) -> str:
         "context7": "Context7",
         "jina": "Jina Reader",
         "tavily": "Tavily",
+        "parallel": "Parallel Web Search",
         "firecrawl": "Firecrawl",
         "tinyfish": "TinyFish",
         "yuanbao": _t(lang, "元宝搜索", "Yuanbao Search"),
@@ -2160,10 +2162,15 @@ def _prompt_optional_enhancements(values: dict[str, str], current: dict[str, str
             "\n[Optional] web_search web reinforcement\nPurpose: Chinese, domestic, current, or domain-filtered source discovery.\nRecommended: configure Zhipu for Chinese/current scenarios; add Yuanbao Search for Tencent content such as Tencent News.\n",
         )
     )
-    default_selected = [provider for provider, key in (("zhipu", "ZHIPU_API_KEY"), ("yuanbao", "YUANBAO_SECRET_KEY")) if current.get(key)]
+    provider_keys = (
+        ("zhipu", "ZHIPU_API_KEY"),
+        ("yuanbao", "YUANBAO_SECRET_KEY"),
+        ("parallel", "PARALLEL_API_KEY"),
+    )
+    default_selected = [provider for provider, key in provider_keys if current.get(key)]
     selected = _prompt_provider_multi_select(
         _t(lang, "选择可选 web_search 增强", "Choose optional web_search reinforcement"),
-        ["zhipu", "yuanbao"],
+        [provider for provider, _ in provider_keys],
         default_selected,
         lang,
     )
@@ -2177,6 +2184,10 @@ def _prompt_optional_enhancements(values: dict[str, str], current: dict[str, str
         )
         values["YUANBAO_SECRET_KEY"] = _prompt_value(
             "YUANBAO_SECRET_KEY", "Yuanbao Search SecretKey", current.get("YUANBAO_SECRET_KEY", ""), lang=lang,
+        )
+    if "parallel" in selected:
+        values["PARALLEL_API_KEY"] = _prompt_value(
+            "PARALLEL_API_KEY", "Parallel API key", current.get("PARALLEL_API_KEY", ""), lang=lang,
         )
     if _prompt_yes_no(_t(lang, "是否调整验证/兜底默认值?", "Adjust validation/fallback defaults?"), default=False):
         values["SMART_SEARCH_VALIDATION_LEVEL"] = _prompt_value(
@@ -2390,6 +2401,7 @@ def _run_advanced_setup_prompts(values: dict[str, str], current: dict[str, str],
         ("JINA_TIMEOUT_SECONDS", "Jina timeout seconds", True),
         ("TAVILY_API_URL", "Tavily API URL", True),
         ("TAVILY_API_KEY", "Tavily API key", True),
+        ("PARALLEL_API_KEY", "Parallel API key", True),
         ("FIRECRAWL_API_URL", "Firecrawl API URL", True),
         ("FIRECRAWL_API_KEY", "Firecrawl API key", True),
         ("TINYFISH_API_KEY", "TinyFish API key", True),
@@ -2834,6 +2846,7 @@ def _run_setup(args: argparse.Namespace) -> int:
         "JINA_TIMEOUT_SECONDS": args.jina_timeout,
         "TAVILY_API_URL": _normalize_tavily_flag_api_url(args.tavily_api_url, args.tavily_key),
         "TAVILY_API_KEY": args.tavily_key,
+        "PARALLEL_API_KEY": args.parallel_key,
         "FIRECRAWL_API_URL": _normalize_firecrawl_api_url(args.firecrawl_api_url),
         "FIRECRAWL_API_KEY": args.firecrawl_key,
         "TINYFISH_API_KEY": args.tinyfish_key,
@@ -3570,6 +3583,7 @@ def build_parser() -> argparse.ArgumentParser:
     setup_parser.add_argument("--jina-timeout", default="", help="Save JINA_TIMEOUT_SECONDS.")
     setup_parser.add_argument("--tavily-api-url", default="", help="Save TAVILY_API_URL.")
     setup_parser.add_argument("--tavily-key", default="", help="Save TAVILY_API_KEY.")
+    setup_parser.add_argument("--parallel-key", default="", help="Save PARALLEL_API_KEY.")
     setup_parser.add_argument("--firecrawl-api-url", default="", help="Save FIRECRAWL_API_URL.")
     setup_parser.add_argument("--firecrawl-key", default="", help="Save FIRECRAWL_API_KEY.")
     setup_parser.add_argument("--tinyfish-key", default="", help="Save TINYFISH_API_KEY.")

@@ -60,6 +60,7 @@ class Config:
         "zhipu-mcp": "ZHIPU_MCP_ENABLED",
         "zhipu-mcp-reader": "ZHIPU_MCP_READER_ENABLED",
         "tavily": "TAVILY_ENABLED",
+        "parallel": "PARALLEL_ENABLED",
         "firecrawl": "FIRECRAWL_ENABLED",
         "tinyfish": "TINYFISH_ENABLED",
         "yuanbao": "YUANBAO_ENABLED",
@@ -126,6 +127,7 @@ class Config:
         "TAVILY_API_URL",
         "TAVILY_ENABLED",
         "TAVILY_TIMEOUT_SECONDS",
+        "PARALLEL_API_KEY",
         "FIRECRAWL_API_KEY",
         "FIRECRAWL_API_URL",
         "TINYFISH_API_KEY",
@@ -1044,6 +1046,10 @@ class Config:
         return self._get_config_value("TAVILY_API_KEY")
 
     @property
+    def parallel_api_key(self) -> str | None:
+        return self._get_config_value("PARALLEL_API_KEY")
+
+    @property
     def tavily_timeout(self) -> float:
         return float(self._get_config_value("TAVILY_TIMEOUT_SECONDS", "30") or "30")
 
@@ -1425,6 +1431,7 @@ class Config:
             "TAVILY_API_URL": self.tavily_api_url,
             "TAVILY_API_KEY": self._mask_api_key(self.tavily_api_key) if self.tavily_api_key else tr('未配置'),
             "TAVILY_TIMEOUT_SECONDS": self.tavily_timeout,
+            "PARALLEL_API_KEY": self._mask_api_key(self.parallel_api_key) if self.parallel_api_key else tr('未配置'),
             "FIRECRAWL_API_URL": self.firecrawl_api_url,
             "FIRECRAWL_API_KEY": self._mask_api_key(self.firecrawl_api_key) if self.firecrawl_api_key else tr('未配置'),
             "TINYFISH_SEARCH_API_URL": self.tinyfish_search_api_url,

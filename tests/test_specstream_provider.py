@@ -376,7 +376,8 @@ def test_profile_is_experimental():
 
 def _configure_every_web_provider(monkeypatch):
     for key in ("ZHIPU_API_KEY", "ZHIPU_MCP_API_KEY", "TAVILY_API_KEY", "JINA_API_KEY", "FIRECRAWL_API_KEY",
-                "TINYFISH_API_KEY", "DEEPSEEK_API_KEY", "YUANBAO_SECRET_ID", "YUANBAO_SECRET_KEY", "SPECSTREAM_API_KEY"):
+                "TINYFISH_API_KEY", "DEEPSEEK_API_KEY", "YUANBAO_SECRET_ID", "YUANBAO_SECRET_KEY",
+                "PARALLEL_API_KEY", "SPECSTREAM_API_KEY"):
         monkeypatch.setenv(key, "synthetic-key")
 
 

@@ -69,6 +69,14 @@ PROVIDER_DESCRIPTIONS: dict[str, dict[str, dict[str, str]]] = {
             "guidance_zh": "擅长通过独立的站点地图命令探索网站结构；不适合提取页面正文。",
         },
     },
+    "parallel": {
+        "search": {
+            "en": "Discovers ranked web pages with relevant excerpts and available publication dates through Parallel Web Search.",
+            "zh": "通过 Parallel Web Search 查找相关网页，返回摘录和可用的发布日期。",
+            "guidance_en": "Use for general web source discovery; read selected pages separately for full-text evidence.",
+            "guidance_zh": "适合发现网页来源。需要全文证据时，另行读取相关页面。",
+        },
+    },
     "jina": {
         "fetch": {
             "en": "Reads a known public URL as markdown with Jina Reader.",

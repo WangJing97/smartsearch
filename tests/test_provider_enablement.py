@@ -15,6 +15,7 @@ PROVIDERS = [
     ("zhipu-mcp", "ZHIPU_MCP_ENABLED", "ZHIPU_MCP_API_KEY", "web_search"),
     ("zhipu-mcp-reader", "ZHIPU_MCP_READER_ENABLED", "ZHIPU_MCP_API_KEY", "web_fetch"),
     ("tavily", "TAVILY_ENABLED", "TAVILY_API_KEY", "web_fetch"),
+    ("parallel", "PARALLEL_ENABLED", "PARALLEL_API_KEY", "web_search"),
     ("firecrawl", "FIRECRAWL_ENABLED", "FIRECRAWL_API_KEY", "web_fetch"),
     ("tinyfish", "TINYFISH_ENABLED", "TINYFISH_API_KEY", "web_fetch"),
     ("deepseek", "DEEPSEEK_ENABLED", "DEEPSEEK_API_KEY", "web_fetch"),

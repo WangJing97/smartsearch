@@ -40,6 +40,7 @@ from .providers.openai_compatible import (
     openai_compatible_endpoint,
 )
 from .providers.sciverse import SciverseProvider
+from .providers.parallel import search as parallel_web_search
 from .providers.specstream import SpecStreamFetchProvider, SpecStreamSearchProvider
 from .providers.tinyfish import TinyFishFetchProvider, TinyFishSearchProvider
 from .providers.xai_responses import XAIResponsesSearchProvider
@@ -180,7 +181,7 @@ RESEARCH_JS_HEAVY_KEYWORDS = {
 RESEARCH_PDF_KEYWORDS = {"pdf", "arxiv", "论文", "paper", ".pdf"}
 RESEARCH_PROFILE_ORDER = {
     "main_search": ["xai-responses", "openai-compatible"],
-    "web_search": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream"],
+    "web_search": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "parallel", "specstream"],
     "docs_search": ["context7", "exa"],
     "web_fetch": ["tavily", "jina", "zhipu-mcp-reader", "firecrawl", "tinyfish", "deepseek", "specstream"],
     "vertical_search": ["anysearch"],
@@ -282,6 +283,13 @@ PROVIDER_PROFILES: dict[str, dict[str, Any]] = {
         "minimum_profile_role": "",
         "quality_filters": ["non-empty normalized result"],
         "route_reasons": ["Chinese/current discovery", "Tencent ecosystem sources"],
+    },
+    "parallel": {
+        "capability": "web_search",
+        "fallback_group": "web_search",
+        "minimum_profile_role": "",
+        "quality_filters": ["non-empty normalized result"],
+        "route_reasons": ["broad source discovery"],
     },
     # Last on purpose: local rule routing stable-sorts candidates by this
     # insertion order, so SpecStream ranks after every established web provider.
@@ -556,6 +564,7 @@ PROVIDER_CREDENTIAL_SOURCES: dict[str, Any] = {
     "zhipu-mcp": lambda: (config.zhipu_mcp_api_key, config.zhipu_mcp_search_api_url),
     "zhipu-mcp-reader": lambda: (config.zhipu_mcp_api_key, config.zhipu_mcp_reader_api_url),
     "tavily": lambda: (config.tavily_api_key, config.tavily_api_url),
+    "parallel": lambda: (config.parallel_api_key,),
     "firecrawl": lambda: (config.firecrawl_api_key, config.firecrawl_api_url),
     "specstream": lambda: (config.specstream_api_key, config.specstream_search_api_url, config.specstream_fetch_api_url),
     "tinyfish": lambda: (config.tinyfish_api_key, config.tinyfish_search_api_url, config.tinyfish_fetch_api_url),
@@ -1010,6 +1019,8 @@ def _provider_configured(provider: str) -> bool:
         return bool(config.zhipu_mcp_api_key)
     if provider == "tavily":
         return _tavily_is_enabled()
+    if provider == "parallel":
+        return bool(config.parallel_api_key)
     if provider == "jina":
         return bool(config.jina_api_key)
     if provider == "zhipu-mcp-reader":
@@ -1543,21 +1554,8 @@ def get_capability_status() -> dict[str, Any]:
             "ok": bool(main_configured),
         },
         "web_search": {
-            "configured": [
-                name
-                for name, enabled in [
-                    ("zhipu", _provider_configured("zhipu")),
-                    ("zhipu-mcp", _provider_configured("zhipu-mcp")),
-                    ("tavily", _provider_configured("tavily")),
-                    ("firecrawl", _provider_configured("firecrawl")),
-                    ("tinyfish", _provider_configured("tinyfish")),
-                    ("deepseek", _provider_configured("deepseek")),
-                    ("yuanbao", _provider_configured("yuanbao")),
-                    ("specstream", _provider_configured("specstream")),
-                ]
-                if enabled
-            ],
-            "fallback_chain": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream"],
+            "configured": _configured_for_capability("web_search"),
+            "fallback_chain": list(RESEARCH_PROFILE_ORDER["web_search"]),
         },
         "docs_search": {
             "configured": [
@@ -2037,6 +2035,16 @@ async def call_tavily_search(query: str, max_results: int = 6) -> list[dict] | N
         }
         for item in results
     ]
+
+
+async def call_parallel_search(query: str, max_results: int) -> list[dict[str, str]]:
+    api_key = config.parallel_api_key
+    if not api_key:
+        raise ValueError(source_message('{0} 未配置', "PARALLEL_API_KEY"))
+    return await parallel_web_search(
+        query, max_results, api_key=api_key, timeout=config.search_timeout,
+        verify=config.ssl_verify_enabled,
+    )
 
 
 async def call_firecrawl_search(query: str, limit: int = 14) -> list[dict] | None:
@@ -3500,6 +3508,17 @@ async def _test_tavily_connection() -> dict[str, Any]:
         }
 
 
+async def _test_parallel_connection() -> dict[str, Any]:
+    if not config.parallel_api_key:
+        return {"status": "not_configured", "message": source_message('{0} 未配置', "PARALLEL_API_KEY")}
+    start = time.time()
+    try:
+        await call_parallel_search("Parallel Web Systems", 1)
+    except ProviderCallError as exc:
+        return {"status": exc.error_type, "message": exc.error, "response_time_ms": _elapsed_ms(start)}
+    return {"status": "ok", "message": "Parallel Web Search (HTTP 200)", "response_time_ms": _elapsed_ms(start)}
+
+
 async def _test_jina_connection() -> dict[str, Any]:
     if disabled := _provider_disabled_result("jina"):
         return disabled
@@ -3692,6 +3711,7 @@ async def _test_yuanbao_connection() -> dict[str, Any]:
 DOCTOR_PROBE_PROVIDERS = {
     "exa_connection_test": "exa",
     "tavily_connection_test": "tavily",
+    "parallel_connection_test": "parallel",
     "jina_connection_test": "jina",
     "zhipu_connection_test": "zhipu",
     "zhipu_mcp_connection_test": "zhipu-mcp",
@@ -3738,6 +3758,7 @@ PROBE_KIND: dict[str, str] = {
     "openai-compatible": "main",
     "exa": "live",
     "tavily": "live",
+    "parallel": "live",
     "jina": "live",
     "zhipu": "live",
     "zhipu-mcp": "live",
@@ -3754,6 +3775,7 @@ PROBE_KIND: dict[str, str] = {
 _LIVE_PROBES: dict[str, Any] = {
     "exa": _test_exa_connection,
     "tavily": _test_tavily_connection,
+    "parallel": _test_parallel_connection,
     "jina": _test_jina_connection,
     "zhipu": _test_zhipu_connection,
     "zhipu-mcp": _test_zhipu_mcp_connection,
@@ -3984,6 +4006,7 @@ async def doctor() -> dict[str, Any]:
     except Exception as e:
         info["specstream_connection_test"] = {"status": "error", "message": sanitize_provider_error_message(e)}
 
+    info["parallel_connection_test"] = await test_provider_connection("parallel", record_health=False)
     _record_doctor_probes(info)
     info["provider_health"] = provider_health_status()
 
@@ -4053,7 +4076,7 @@ async def doctor() -> dict[str, Any]:
     else:
         info["jev_connection_test"] = {"status": "skipped", "message": source_message('Using local routing; no Jev probe was sent.')}
     retrieval_tests = [*main_connection_tests.values(), *(info.get(f"{name}_connection_test", {}) for name in (
-        "exa", "tavily", "jina", "firecrawl", "zhipu", "zhipu_mcp", "context7", "tinyfish", "deepseek", "yuanbao", "specstream",
+        "exa", "tavily", "parallel", "jina", "firecrawl", "zhipu", "zhipu_mcp", "context7", "tinyfish", "deepseek", "yuanbao", "specstream",
     ))]
     retrieval_ready = any(test.get("status") in {"ok", "configured"} for test in retrieval_tests)
     info["retrieval_connection_verified"] = any(test.get("status") == "ok" for test in retrieval_tests)
@@ -4244,7 +4267,7 @@ async def _smoke_mock(start: float) -> dict[str, Any]:
             "fallback_chain": MAIN_SEARCH_FALLBACK_CHAIN,
             "ok": True,
         },
-        "web_search": {"configured": ["zhipu"], "fallback_chain": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream"], "ok": True},
+        "web_search": {"configured": ["zhipu"], "fallback_chain": list(RESEARCH_PROFILE_ORDER["web_search"]), "ok": True},
         "docs_search": {"configured": ["context7"], "fallback_chain": ["context7", "exa"], "ok": True},
         "web_fetch": {"configured": ["tavily"], "fallback_chain": ["tavily", "jina", "zhipu-mcp-reader", "firecrawl", "tinyfish", "deepseek", "specstream"], "ok": True},
         "vertical_search": {
@@ -4475,7 +4498,7 @@ async def _smoke_mock(start: float) -> dict[str, Any]:
         **minimum_status,
         "web_search": {
             "configured": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish"],
-            "fallback_chain": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream"],
+            "fallback_chain": list(RESEARCH_PROFILE_ORDER["web_search"]),
             "ok": True,
         },
         "docs_search": {"configured": ["context7", "exa"], "fallback_chain": ["context7", "exa"], "ok": True},

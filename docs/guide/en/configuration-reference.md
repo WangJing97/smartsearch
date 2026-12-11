@@ -65,6 +65,7 @@ Generated from current configuration metadata. Active keys appear below. Retired
 | `DEEPSEEK_API_KEY` | The same key as the DeepSeek model API; one key enables web search and page fetching. Billed per successful request. Testing makes one real request for each capability. | `secret` | Not set |
 | `DEEPSEEK_API_URL` | DeepSeek API base URL. /v1/tools/search and /v1/tools/fetch are appended automatically; keep the default for the official service. | `url` | `https://api.deepseek.com` |
 | `DEEPSEEK_TIMEOUT_SECONDS` | Maximum seconds to wait for one response from this service. A timeout returns an error or uses the configured fallback; normally leave the default. | `float` | `60` |
+| `PARALLEL_API_KEY` | Search the web and return relevant excerpts with Parallel. | `secret` | Not set |
 | `SPECSTREAM_API_KEY` | One key enables web search and page extraction. Experimental. Testing makes one real request for each capability. | `secret` | Not set |
 | `SPECSTREAM_SEARCH_API_URL` | SpecStream search endpoint URL. Keep the default for the official service. | `url` | `https://api.specstream.ai/v1/web-search` |
 | `SPECSTREAM_FETCH_API_URL` | SpecStream extract endpoint URL. Keep the default for the official service. | `url` | `https://api.specstream.ai/v1/extract` |
@@ -80,6 +81,7 @@ Generated from current configuration metadata. Active keys appear below. Retired
 | `ZHIPU_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `ZHIPU_MCP_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `ZHIPU_MCP_READER_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
+| `PARALLEL_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `FIRECRAWL_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `TINYFISH_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `YUANBAO_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |

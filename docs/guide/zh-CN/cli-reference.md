@@ -1064,9 +1064,9 @@
 位置参数:
   providers             Provider ids to check, e.g. exa zhipu. Known:
                         anysearch, context7, deepseek, exa, firecrawl, jina,
-                        openai-compatible, sciverse, specstream, tavily,
-                        tinyfish, xai-responses, yuanbao, zhipu, zhipu-mcp,
-                        zhipu-mcp-reader.
+                        openai-compatible, parallel, sciverse, specstream,
+                        tavily, tinyfish, xai-responses, yuanbao, zhipu,
+                        zhipu-mcp, zhipu-mcp-reader.
 
 选项:
   -h, --help            显示此帮助并退出
@@ -1145,7 +1145,7 @@
                       [--jina-respond-with JINA_RESPOND_WITH]
                       [--jina-timeout JINA_TIMEOUT]
                       [--tavily-api-url TAVILY_API_URL]
-                      [--tavily-key TAVILY_KEY]
+                      [--tavily-key TAVILY_KEY] [--parallel-key PARALLEL_KEY]
                       [--firecrawl-api-url FIRECRAWL_API_URL]
                       [--firecrawl-key FIRECRAWL_KEY]
                       [--tinyfish-key TINYFISH_KEY]
@@ -1262,6 +1262,8 @@
                         保存 TAVILY_API_URL。
   --tavily-key TAVILY_KEY
                         保存 TAVILY_API_KEY。
+  --parallel-key PARALLEL_KEY
+                        保存 PARALLEL_API_KEY。
   --firecrawl-api-url FIRECRAWL_API_URL
                         保存 FIRECRAWL_API_URL。
   --firecrawl-key FIRECRAWL_KEY
@@ -1304,7 +1306,7 @@
   --output OUTPUT       将渲染后的输出写入文件。
 ```
 
-解析器默认值：`--non-interactive` = `False`; `--advanced` = `False`; `--skip-skills` = `False`; `--install-skills` = ``; `--skills-root` = ``; `--xai-api-url` = ``; `--xai-api-key` = ``; `--xai-model` = ``; `--xai-tools-explicit` = ``; `--xai-stream` = ``; `--openai-compatible-api-url` = ``; `--openai-compatible-api-key` = ``; `--openai-compatible-model` = ``; `--openai-compatible-fallback-models` = ``; `--openai-compatible-api-mode` = ``; `--openai-compatible-tools` = ``; `--openai-compatible-require-web-search` = ``; `--openai-compatible-stream` = ``; `--jev-synthesis-api-url` = ``; `--jev-synthesis-api-key` = ``; `--jev-synthesis-model` = ``; `--jev-synthesis-api-mode` = ``; `--validation-level` = ``; `--fallback-mode` = ``; `--minimum-profile` = ``; `--intent-router` = ``; `--search-timeout / --search-timeout-seconds` = ``; `--provider-cooldown / --provider-cooldown-seconds` = ``; `--provider-failure-threshold` = ``; `--exa-key` = ``; `--context7-key` = ``; `--zhipu-key` = ``; `--zhipu-api-url` = ``; `--zhipu-search-engine` = ``; `--zhipu-mcp-key` = ``; `--zhipu-mcp-search-api-url` = ``; `--zhipu-mcp-reader-api-url` = ``; `--zhipu-mcp-zread-api-url` = ``; `--zhipu-mcp-timeout` = ``; `--jina-key` = ``; `--jina-reader-api-url` = ``; `--jina-respond-with` = ``; `--jina-timeout` = ``; `--tavily-api-url` = ``; `--tavily-key` = ``; `--firecrawl-api-url` = ``; `--firecrawl-key` = ``; `--tinyfish-key` = ``; `--tinyfish-search-api-url` = ``; `--tinyfish-fetch-api-url` = ``; `--tinyfish-timeout` = ``; `--yuanbao-secret-id` = ``; `--yuanbao-secret-key` = ``; `--yuanbao-api-url` = ``; `--yuanbao-timeout` = ``; `--deepseek-key` = ``; `--deepseek-api-url` = ``; `--deepseek-timeout` = ``; `--anysearch-api-url` = ``; `--anysearch-key` = ``; `--anysearch-timeout` = ``; `--sciverse-api-url` = ``; `--sciverse-token` = ``; `--sciverse-timeout` = ``; `--format` = `json`; `--output` = ``.
+解析器默认值：`--non-interactive` = `False`; `--advanced` = `False`; `--skip-skills` = `False`; `--install-skills` = ``; `--skills-root` = ``; `--xai-api-url` = ``; `--xai-api-key` = ``; `--xai-model` = ``; `--xai-tools-explicit` = ``; `--xai-stream` = ``; `--openai-compatible-api-url` = ``; `--openai-compatible-api-key` = ``; `--openai-compatible-model` = ``; `--openai-compatible-fallback-models` = ``; `--openai-compatible-api-mode` = ``; `--openai-compatible-tools` = ``; `--openai-compatible-require-web-search` = ``; `--openai-compatible-stream` = ``; `--jev-synthesis-api-url` = ``; `--jev-synthesis-api-key` = ``; `--jev-synthesis-model` = ``; `--jev-synthesis-api-mode` = ``; `--validation-level` = ``; `--fallback-mode` = ``; `--minimum-profile` = ``; `--intent-router` = ``; `--search-timeout / --search-timeout-seconds` = ``; `--provider-cooldown / --provider-cooldown-seconds` = ``; `--provider-failure-threshold` = ``; `--exa-key` = ``; `--context7-key` = ``; `--zhipu-key` = ``; `--zhipu-api-url` = ``; `--zhipu-search-engine` = ``; `--zhipu-mcp-key` = ``; `--zhipu-mcp-search-api-url` = ``; `--zhipu-mcp-reader-api-url` = ``; `--zhipu-mcp-zread-api-url` = ``; `--zhipu-mcp-timeout` = ``; `--jina-key` = ``; `--jina-reader-api-url` = ``; `--jina-respond-with` = ``; `--jina-timeout` = ``; `--tavily-api-url` = ``; `--tavily-key` = ``; `--parallel-key` = ``; `--firecrawl-api-url` = ``; `--firecrawl-key` = ``; `--tinyfish-key` = ``; `--tinyfish-search-api-url` = ``; `--tinyfish-fetch-api-url` = ``; `--tinyfish-timeout` = ``; `--yuanbao-secret-id` = ``; `--yuanbao-secret-key` = ``; `--yuanbao-api-url` = ``; `--yuanbao-timeout` = ``; `--deepseek-key` = ``; `--deepseek-api-url` = ``; `--deepseek-timeout` = ``; `--anysearch-api-url` = ``; `--anysearch-key` = ``; `--anysearch-timeout` = ``; `--sciverse-api-url` = ``; `--sciverse-token` = ``; `--sciverse-timeout` = ``; `--format` = `json`; `--output` = ``.
 
 ## `smart-search config`
 

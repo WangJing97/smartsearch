@@ -291,6 +291,8 @@ class ChannelExecutor:
             results = _check_data(await svc.zhipu_mcp_search(query, count=self.count)).get("results", [])
         elif provider == "tavily":
             results = await svc.call_tavily_search(query, self.count) or []
+        elif provider == "parallel":
+            results = await svc.call_parallel_search(query, self.count)
         elif provider == "firecrawl":
             results = await svc.call_firecrawl_search(query, self.count) or []
         elif provider == "specstream":

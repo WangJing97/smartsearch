@@ -44,7 +44,7 @@ flowchart LR
 | --- | --- | --- |
 | 主搜索 | 由模型联网搜索并回答，附引用 | xAI、OpenAI 兼容接口 |
 | 文档检索 | 查软件库、API 文档和官方页面 | Context7、Exa |
-| 网页搜索 | 发现网页和摘录 | 智谱、智谱 Coding Plan、Tavily、TinyFish、DeepSeek、Firecrawl、元宝搜索、SpecStream（实验性） |
+| 网页搜索 | 发现网页和摘录 | 智谱、智谱 Coding Plan、Tavily、TinyFish、DeepSeek、Firecrawl、元宝搜索、Parallel、SpecStream（实验性） |
 | 网页抓取 | 把已知网址读成正文 | Jina、Firecrawl、智谱网页阅读、Tavily、TinyFish、DeepSeek、SpecStream（实验性） |
 | 垂直检索（实验性） | 特定领域与学术检索 | AnySearch、SciVerse（只在明确指定时调用） |
 | 意图路由（可选） | 给候选渠道打分并选路 | Jev（TypeSafe） |
